@@ -1,0 +1,31 @@
+services:
+  certbot:
+    image: certbot/dns-cloudflare:latest
+    restart: unless-stopped
+    volumes:
+      - /srv/volumes/certs/certs:/certs
+      - /srv/volumes/certs/letsencrypt/etc:/etc/letsencrypt
+      - /srv/volumes/certs/letsencrypt/lib:/var/lib/letsencrypt
+      - ./cloudflare.ini:/cloudflare.ini:ro
+      - ./certbot.sh:/init.sh
+    environment:
+      - DOMAIN= # change me
+      - EMAIL= # change me
+    entrypoint: /init.sh
+
+  certy:
+    build: .
+    restart: unless-stopped
+
+    ports:
+      - 8080:80
+
+    depends_on:
+      - certbot
+
+    volumes:
+      - /srv/volumes/certs/certs:/certs:ro
+    environment:
+      - AUTH= # change me
+
+      - CERTS_DIR=/certs/
