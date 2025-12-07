@@ -1,0 +1,31 @@
+name: Release Docker Image
+
+on:
+  push:
+    tags:
+      - v*
+
+jobs:
+  build:
+    runs-on: docker
+
+    env:
+      REGISTRY: git.hearth.land
+      IMAGE: git.hearth.land/${{ forgejo.repository }}
+      TAG: ${{ forgejo.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login
+        run: echo "${{ secrets.FORGEJO_TOKEN }}" | docker login $REGISTRY -u dragsbruh --password-stdin
+
+      - name: Build
+        run: |
+          docker build -t $IMAGE:latest .
+          docker tag $IMAGE:latest $IMAGE:$TAG
+
+      - name: Push
+        run: |
+          docker push $IMAGE:latest
+          docker push $IMAGE:$TAG
